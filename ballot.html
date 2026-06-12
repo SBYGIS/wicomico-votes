@@ -331,8 +331,8 @@ function raceCard(race, yours=false) {
 // BUILD PAGE
 // ============================================================
 const p = new URLSearchParams(window.location.search);
-const dist = p.get('district');
-const leg = p.get('legdist');   // e.g. "37A", "38B"
+const dist = (p.get('district') || '').trim() || null;    // null if empty/missing
+const leg  = (p.get('legdist')  || '').trim() || null;    // e.g. "37A", "38B"
 const addr = p.get('address');
 
 if (addr) document.getElementById('addr-line').textContent = decodeURIComponent(addr) + ' — Wicomico County, MD';
@@ -345,7 +345,9 @@ let html = `<div class="note-box">
 
 // --- YOUR RACES ---
 if (dist || leg) {
-  html += `<div class="your-label">🗳 Your Races${dist ? ` — Council District ${dist}` : ''}${leg ? ` / Legislative District ${leg}` : ''}</div>`;
+  const distLabel = dist ? ` — Council District ${dist}` : '';
+  const legLabel  = leg  ? ` / Legislative Sub-District ${leg}` : '';
+  html += `<div class="your-label">🗳 Your Races${distLabel}${legLabel}</div>`;
 
   if (dist) {
     html += raceCard({name:`County Council — District ${dist}`, meta:`Wicomico County · District ${dist} · 1 seat`, candidates: D.council[dist]||[]}, true);
@@ -375,12 +377,18 @@ if (!dist && !leg) html += raceCard(D.congress1);
 html += `<div class="section-title">Wicomico County Races</div>`;
 [D.cex, D.sa, D.clerk, D.row, D.sheriff, D.orphans].forEach(r => { html += raceCard(r); });
 
-// If no district param, show all council + BOE
+// Only show all-districts view when no district is specified (standalone page)
 if (!dist) {
   html += `<div class="section-title">County Council (All Districts)</div>`;
   for (let i=1;i<=7;i++) html += raceCard({name:`County Council — District ${i}`, meta:`Wicomico County · District ${i} · 1 seat`, candidates:D.council[String(i)]||[]});
   html += `<div class="section-title">Board of Education (All Districts)</div>`;
   for (let i=1;i<=7;i++) html += raceCard({name:`Board of Education — District ${i}`, meta:`Wicomico County · District ${i} · Non-partisan · 1 seat`, candidates:D.boe[String(i)]||[]});
+} else {
+  // Remind user that city council is a separate municipal election
+  html += `<div class="note-box" style="margin-top:12px;">
+    <strong>Note:</strong> City of Salisbury council elections are held separately as municipal elections
+    and do not appear on this primary ballot.
+  </div>`;
 }
 
 // If no leg param, show all legislative races
