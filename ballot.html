@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wicomico Votes — 2026 Primary Ballot</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Avenir,'Avenir Next','Helvetica Neue',Arial,sans-serif; background:#F3F6FA; color:#1a1a1a; min-height:100vh; }
+  header { background:#004676; padding:20px 24px 16px; color:#fff; }
+  header h1 { font-size:22px; font-weight:800; }
+  header .sub { color:rgba(255,255,255,0.65); font-size:12px; margin-top:4px; }
+  .banner { background:#005e9c; color:#fff; padding:10px 24px; font-size:12px; display:flex; gap:24px; flex-wrap:wrap; }
+  .banner span { font-weight:700; }
+  .content { max-width:760px; margin:0 auto; padding:16px 16px 40px; }
+  .section-title { font-size:10px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:#888; margin:22px 0 8px; }
+  .your-label { background:rgba(0,70,118,0.08); border:1px solid rgba(0,70,118,0.2); border-radius:6px; padding:8px 14px; margin-bottom:8px; font-size:11px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:#004676; }
+  .race-card { background:#fff; border-radius:10px; padding:14px 16px; margin-bottom:8px; box-shadow:0 1px 5px rgba(0,0,0,0.07); }
+  .race-card.yours { border-left:3px solid #004676; }
+  .race-name { font-size:13px; font-weight:700; color:#004676; margin-bottom:2px; }
+  .race-meta { font-size:10px; color:#bbb; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:10px; }
+  .candidate { display:flex; justify-content:space-between; align-items:flex-start; padding:8px 0; border-top:1px solid #f0f0f0; gap:12px; }
+  .cand-name { font-size:13px; font-weight:600; color:#1a1a1a; }
+  .cand-note { font-size:10px; color:#e67e22; margin-top:2px; }
+  .cand-ticket { font-size:11px; color:#666; margin-top:1px; }
+  .links { display:flex; flex-wrap:wrap; gap:6px; margin-top:5px; }
+  .links a { font-size:10px; color:#005e9c; text-decoration:none; border:1px solid rgba(0,94,156,0.3); padding:2px 8px; border-radius:10px; }
+  .links a:hover { background:rgba(0,94,156,0.06); }
+  .badge { display:inline-block; font-size:9px; font-weight:700; letter-spacing:0.05em; padding:2px 8px; border-radius:10px; color:#fff; white-space:nowrap; flex-shrink:0; margin-top:2px; }
+  .D { background:#1a5276; border:1.5px solid #154360; }
+  .R { background:#c0392b; border:1.5px solid #922b21; }
+  .N { background:#5d6d7e; border:1.5px solid #4a5568; }
+  .U { background:#7d6608; border:1.5px solid #6d5d07; }
+  .uncontested { font-size:10px; color:#bbb; font-style:italic; padding:6px 0 2px; border-top:1px solid #f0f0f0; }
+  .no-filed { font-size:11px; color:#bbb; font-style:italic; padding:8px 0 2px; border-top:1px solid #f0f0f0; }
+  .note-box { background:#fff8e1; border:1px solid #ffe082; border-radius:8px; padding:10px 14px; font-size:11px; color:#5d4037; margin-bottom:10px; line-height:1.6; }
+  footer { text-align:center; padding:20px; font-size:11px; color:#aaa; border-top:1px solid #e0e0e0; margin-top:20px; }
+  footer a { color:#005e9c; text-decoration:none; }
+  .filter-bar { display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap; align-items:center; }
+  .filter-bar span { font-size:10px; text-transform:uppercase; letter-spacing:0.07em; color:#aaa; font-weight:700; }
+  .filter-btn { padding:6px 16px; border-radius:20px; border:1.5px solid #ddd; background:#fff; font-size:11px; font-weight:700; cursor:pointer; letter-spacing:0.04em; transition:all 0.15s; font-family:inherit; color:#666; }
+  .filter-btn:hover { border-color:#004676; color:#004676; }
+  .filter-btn.active { color:#fff; border-color:transparent; }
+  .filter-btn.active-all { background:#004676; }
+  .filter-btn.active-D { background:#1a5276; }
+  .filter-btn.active-R { background:#c0392b; }
+  .hidden { display:none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>2026 Gubernatorial Primary Ballot</h1>
+  <div class="sub" id="addr-line">Wicomico County, Maryland</div>
+</header>
+<div class="banner">
+  <div>🗳 <span>Election Day:</span> June 23, 2026 &bull; 7 am–8 pm</div>
+  <div>🗓 <span>Early Voting:</span> June 11–18 &bull; 7 am–8 pm</div>
+</div>
+<div class="content">
+  <div class="filter-bar" id="filter-bar" style="display:none;">
+    <span>I&rsquo;m voting:</span>
+    <button class="filter-btn active active-all" onclick="setFilter('all')">Show All</button>
+    <button class="filter-btn" onclick="setFilter('D')">Democratic</button>
+    <button class="filter-btn" onclick="setFilter('R')">Republican</button>
+  </div>
+  <div id="content"></div>
+</div>
+<footer>
+  Questions? <a href="tel:4105484830">(410) 548-4830</a> &bull;
+  <a href="mailto:wicomico.elections@maryland.gov">wicomico.elections@maryland.gov</a><br>
+  Data: Maryland State Board of Elections, June 2026. Active candidates only.
+</footer>
+<script>
+// ============================================================
+// ALL CANDIDATE DATA — 2026 MD Gubernatorial Primary
+// ============================================================
+const D = {
+
+  // --- STATEWIDE ---
+  governor: {
+    name:"Governor / Lt. Governor", meta:"Statewide · 1 seat", seats:1,
+    candidates:[
+      {name:"Eric S. Felber", ticket:"Lt. Gov: LaTrece Hawkins Lytes", party:"D", email:"efelber1@gmail.com", website:"www.felberforgovernor.org"},
+      {name:"Wes Moore", ticket:"Lt. Gov: Aruna Miller", party:"D", website:"www.wesmoore.com"},
+      {name:"Carl A. Brunner, Jr.", ticket:"Lt. Gov: Kevin L. Rhodes Sr.", party:"R", email:"voteforcarlbrunnerforgovernor@gmail.com", website:"www.carlbrunnerjrforgovernor.com"},
+      {name:"L. D. Burkindine", ticket:"Lt. Gov: Jeremy M. Shifflett", party:"R"},
+      {name:"Dan Cox", ticket:"Lt. Gov: Rob Krop", party:"R"},
+      {name:"Ed Hale", ticket:"Lt. Gov: Tyrone Keys Jr.", party:"R"},
+      {name:"Douglas Larcomb", ticket:"Lt. Gov: Martina D. Duncan", party:"R"},
+      {name:"John A. Myrick", ticket:"Lt. Gov: Brenda J. Thiam", party:"R"},
+      {name:"Michael Oakes", ticket:"Lt. Gov: Ronald W. Abend", party:"R"},
+      {name:"Nancy Jane Taylor", ticket:"Lt. Gov: Rachel Hannah Swift", party:"R"},
+      {name:"Shannon Wright", ticket:"Lt. Gov: Reba A. Hawkins", party:"R"}
+    ]
+  },
+  comptroller: {
+    name:"Comptroller", meta:"Statewide · 1 seat", seats:1,
+    candidates:[
+      {name:"Brooke Elizabeth Lierman", party:"D"},
+      {name:"Sonya Dunn", party:"R"}
+    ]
+  },
+  ag: {
+    name:"Attorney General", meta:"Statewide · 1 seat", seats:1,
+    candidates:[
+      {name:"Anthony G. Brown", party:"D"},
+      {name:"James B. Rutledge, III", party:"R"}
+    ]
+  },
+
+  // --- CONGRESSIONAL DISTRICT 1 (all Wicomico County) ---
+  congress1: {
+    name:"U.S. Representative — Congressional District 1", meta:"Congressional District 1 · 1 seat", seats:1,
+    candidates:[
+      {name:"Victor Allen Guidice", party:"D"},
+      {name:"Dan Schwartz", party:"D"},
+      {name:"George Walish", party:"D"},
+      {name:"Randi White", party:"D"},
+      {name:"Chris Bruneau", party:"R"},
+      {name:"Andy Harris", party:"R"},
+      {name:"Edward Shlikas", party:"U"}
+    ]
+  },
+
+  // --- STATE SENATE ---
+  senate37: {
+    name:"State Senator — District 37", meta:"Legislative District 37 · 1 seat", seats:1,
+    candidates:[
+      {name:"Edmund J. Barrett", party:"D", phone:"(443) 972-0687", email:"colonelb4theshore@gmail.com"},
+      {name:"Katie G. Clendaniel", party:"D"},
+      {name:"Johnny Mautz", party:"R"}
+    ]
+  },
+  senate38: {
+    name:"State Senator — District 38", meta:"Legislative District 38 · 1 seat", seats:1,
+    candidates:[
+      {name:"Lino V. Cressotti", party:"D"},
+      {name:"Mary Beth Carozza", party:"R"}
+    ]
+  },
+
+  // --- HOUSE OF DELEGATES (by sub-district) ---
+  del37A: {
+    name:"House of Delegates — District 37A", meta:"Sub-district 37A · 1 seat", seats:1,
+    candidates:[
+      {name:"Sheree Sample-Hughes", party:"D"}
+    ]
+  },
+  del37B: {
+    name:"House of Delegates — District 37B", meta:"Sub-district 37B · 2 seats", seats:2,
+    candidates:[
+      {name:"Marco Antonio Garcia", party:"D"},
+      {name:"Michele W. Johnson", party:"D"},
+      {name:"Chris Adams", party:"R"},
+      {name:"Tom Hutchinson", party:"R"}
+    ]
+  },
+  del38A: {
+    name:"House of Delegates — District 38A", meta:"Sub-district 38A · 1 seat", seats:1,
+    candidates:[
+      {name:"Shelley Johnson", party:"D"},
+      {name:"Timothy H. Howlett", party:"R"},
+      {name:"C. L. Marshall, III", party:"R"}
+    ]
+  },
+  del38B: {
+    name:"House of Delegates — District 38B", meta:"Sub-district 38B · 1 seat", seats:1,
+    candidates:[
+      {name:"Josh Hastings", party:"D"},
+      {name:"Barry S. Beauchamp", party:"R"}
+    ]
+  },
+  del38C: {
+    name:"House of Delegates — District 38C", meta:"Sub-district 38C · 1 seat", seats:1,
+    candidates:[
+      {name:"Laurie Anne Brittingham", party:"D"},
+      {name:"Wayne A. Hartman", party:"R"}
+    ]
+  },
+
+  // --- WICOMICO COUNTY-WIDE ---
+  cex: {
+    name:"County Executive", meta:"Wicomico County · 1 seat", seats:1,
+    candidates:[
+      {name:"Ernest Davis", party:"D", email:"ernest.davis8500@comcast.net"},
+      {name:"Julie M. Giordano", party:"R", phone:"(410) 726-9499", email:"jgiordanocex@gmail.com"}
+    ]
+  },
+  sa: {
+    name:"State's Attorney", meta:"Wicomico County · 1 seat", seats:1,
+    candidates:[
+      {name:"Jamie Dykes", party:"R", phone:"(410) 742-6313", email:"jamielynndykes@gmail.com"}
+    ]
+  },
+  clerk: {
+    name:"Clerk of the Circuit Court", meta:"Wicomico County · 1 seat", seats:1,
+    candidates:[
+      {name:"James \"Bo\" McAllister", party:"D", phone:"(443) 754-7597", email:"jamesbomcallister@gmail.com"}
+    ]
+  },
+  row: {
+    name:"Register of Wills", meta:"Wicomico County · 1 seat", seats:1,
+    candidates:[
+      {name:"Karen A. Lemon", party:"R", phone:"(410) 543-6635", email:"karenlemon28@yahoo.com"}
+    ]
+  },
+  sheriff: {
+    name:"Sheriff", meta:"Wicomico County · 1 seat", seats:1,
+    candidates:[
+      {name:"Lana Foley", party:"D", phone:"(443) 523-8233", email:"lanaforwicomico@hotmail.com", website:"lanaforwicomico.com"},
+      {name:"Scott M. Hamilton", party:"R", phone:"(410) 575-4354", email:"scotthamilton4w200@gmail.com", website:"www.hamiltonforsheriff.com"},
+      {name:"Mike Lewis", party:"R", phone:"(410) 430-9689", email:"trappedout@hotmail.com"}
+    ]
+  },
+  orphans: {
+    name:"Judge of the Orphans' Court", meta:"Wicomico County · elect up to 3", seats:3,
+    candidates:[
+      {name:"Melissa Pollitt Bright", party:"D", phone:"(410) 543-6635", email:"melissapbright@gmail.com"},
+      {name:"Michael A. Hammond, Sr.", party:"D", phone:"(443) 614-9794"},
+      {name:"Demetria Marshall", party:"D", phone:"(443) 735-7530", email:"votedemetriam@gmail.com"},
+      {name:"Jim Jester", party:"R", phone:"(443) 366-5677", email:"jimjester@aol.com"},
+      {name:"John Sharpe", party:"R", phone:"(443) 614-3897"}
+    ]
+  },
+
+  // --- COUNTY COUNCIL (by district 1-7) ---
+  council:{
+    "1":[
+      {name:"Bernadette C. Cannady", party:"D", phone:"(410) 251-7607", email:"cannadybernadette76@gmail.com"},
+      {name:"Shanie P. Shields", party:"D", phone:"(443) 523-0084", email:"sshields820@gmail.com"}
+    ],
+    "2":[
+      {name:"Jim Adkins", party:"D", phone:"(410) 546-9769", email:"jimadkins4district2@gmail.com", website:"www.jimadkins4wicomico.com"},
+      {name:"Patrick Adkins", party:"R"},
+      {name:"James Winn", party:"R", phone:"(443) 944-5782", email:"Citizensforjameswinn@gmail.com"}
+    ],
+    "3":[
+      {name:"Habacuc Petion", party:"D", email:"petithab@gmail.com"},
+      {name:"Tony Hilligoss", party:"R", email:"tony.hilligoss@gmail.com"}
+    ],
+    "4":[
+      {name:"Aaron Guy", party:"D", phone:"(410) 603-7374", email:"aaronguy4wicomico@gmail.com"},
+      {name:"Erin Patterson", party:"D"},
+      {name:"Bobby Lee Leath, Jr.", party:"R"}
+    ],
+    "5":[
+      {name:"Aaron C. Sadberry", party:"D", phone:"(443) 397-4797", email:"Asadberry2023@gmail.com"},
+      {name:"Ben Jorden", party:"R", email:"bjorden66@gmail.com"},
+      {name:"Joe White", party:"R", phone:"(301) 641-5194", email:"joewhite.wicomico5@gmail.com", website:"joe4wicomico.com"}
+    ],
+    "6":[
+      {name:"Sarah Ashley", party:"D", email:"ashley4wicomico@gmail.com"},
+      {name:"Michael \"Hooch\" Houck", party:"R", phone:"(443) 261-0954", email:"hooch4cc@gmail.com"}
+    ],
+    "7":[
+      {name:"Megan Outten", party:"D", phone:"(443) 523-2447", email:"info@meganoutten.com", website:"www.meganoutten.com"},
+      {name:"Ross Evans", party:"R"},
+      {name:"Joe Venosa", party:"U", phone:"(443) 210-0757", email:"joev4wicomico@gmail.com", website:"www.joev4wicomico.com", note:"General Election only — not on primary ballot"}
+    ]
+  },
+
+  // --- BOARD OF EDUCATION (by district 1-7) ---
+  boe:{
+    "1":[], "2":[
+      {name:"Gene Malone", party:"N", phone:"(443) 783-5530", email:"crushcoach95@comcast.net"}
+    ],
+    "3":[
+      {name:"Emanuel Fletcher, III", party:"N", phone:"(443) 735-0224", email:"fletcher4wicomicoschools@gmail.com"},
+      {name:"Howard F. Travers, Jr.", party:"N", phone:"(410) 548-9318", email:"howardtravers@yahoo.com", website:"howardtravers.com"}
+    ],
+    "4":[
+      {name:"Susan W. Beauchamp", party:"N", phone:"(443) 235-2569", email:"sbeaucham@mywcps.org", website:"susanbeauchampforschoolboard.com"},
+      {name:"Seth C. Roberts", party:"N", email:"sroberts@icloud.com"}
+    ],
+    "5":[{name:"Stewart Soper", party:"N", phone:"(443) 880-1869", email:"smsoper@comcast.net"}],
+    "6":[
+      {name:"Hanson W. Egerland", party:"N", email:"egerlandhanson@gmail.com"},
+      {name:"Bonnie H. Ennis", party:"N", phone:"(443) 783-1617", email:"bhennis72@comcast.net"}
+    ],
+    "7":[
+      {name:"Kenisha LeCole", party:"N", phone:"(410) 422-1480", email:"kenishalecoleforboe@gmail.com", website:"kenishalecoleforboe.com"},
+      {name:"David Plotts", party:"N", phone:"(443) 880-0502", email:"david@davidplotts.com", website:"davidplotts.com"}
+    ]
+  }
+};
+
+// ============================================================
+// RENDER HELPERS
+// ============================================================
+function badge(p) {
+  const label = p==="D"?"Democratic":p==="R"?"Republican":p==="N"?"Non-Partisan":"Unaffiliated";
+  return `<span class="badge ${p}">${label}</span>`;
+}
+
+function links(c) {
+  let h = '';
+  if (c.email) h += `<a href="mailto:${c.email}">✉ Email</a>`;
+  if (c.phone) h += `<a href="tel:${c.phone.replace(/\D/g,'')}">${c.phone}</a>`;
+  if (c.website) {
+    const url = c.website.startsWith('http') ? c.website : 'https://'+c.website;
+    h += `<a href="${url}" target="_blank">🌐 Website</a>`;
+  }
+  return h ? `<div class="links">${h}</div>` : '';
+}
+
+function candHTML(c) {
+  return `<div class="candidate">
+    <div>
+      <div class="cand-name">${c.name}</div>
+      ${c.ticket ? `<div class="cand-ticket">${c.ticket}</div>` : ''}
+      ${c.note ? `<div class="cand-note">⚠ ${c.note}</div>` : ''}
+      ${links(c)}
+    </div>
+    ${badge(c.party)}
+  </div>`;
+}
+
+function raceCard(race, yours=false) {
+  const cands = race.candidates || [];
+  const body = cands.length === 0
+    ? '<div class="no-filed">No candidates have filed for this race.</div>'
+    : cands.map(candHTML).join('') + (cands.length === 1 ? '<div class="uncontested">Uncontested in this primary</div>' : '');
+  return `<div class="race-card${yours?' yours':''}">
+    <div class="race-name">${race.name}</div>
+    <div class="race-meta">${race.meta}</div>
+    ${body}
+  </div>`;
+}
+
+// ============================================================
+// BUILD PAGE
+// ============================================================
+const p = new URLSearchParams(window.location.search);
+const dist = p.get('district');
+const leg = p.get('legdist');   // e.g. "37A", "38B"
+const addr = p.get('address');
+
+if (addr) document.getElementById('addr-line').textContent = decodeURIComponent(addr) + ' — Wicomico County, MD';
+
+let html = `<div class="note-box">
+  <strong>Primary Election — June 23, 2026:</strong> Democratic voters choose among Democratic candidates;
+  Republican voters choose among Republican candidates. Board of Education races are non-partisan — all registered voters may participate.
+  Only active candidates are shown.
+</div>`;
+
+// --- YOUR RACES ---
+if (dist || leg) {
+  html += `<div class="your-label">🗳 Your Races${dist ? ` — Council District ${dist}` : ''}${leg ? ` / Legislative District ${leg}` : ''}</div>`;
+
+  if (dist) {
+    html += raceCard({name:`County Council — District ${dist}`, meta:`Wicomico County · District ${dist} · 1 seat`, candidates: D.council[dist]||[]}, true);
+    html += raceCard({name:`Board of Education — District ${dist}`, meta:`Wicomico County · District ${dist} · Non-partisan · 1 seat`, candidates: D.boe[dist]||[]}, true);
+  }
+
+  if (leg) {
+    const senKey = leg.startsWith('37') ? 'senate37' : 'senate38';
+    const delKey = 'del' + leg;
+    html += raceCard(D[senKey], true);
+    if (D[delKey]) html += raceCard(D[delKey], true);
+  }
+
+  html += raceCard(D.congress1, true);
+}
+
+// --- STATEWIDE ---
+html += `<div class="section-title">Statewide Races</div>`;
+html += raceCard(D.governor);
+html += raceCard(D.comptroller);
+html += raceCard(D.ag);
+
+// Show congress if not already shown
+if (!dist && !leg) html += raceCard(D.congress1);
+
+// --- COUNTY-WIDE ---
+html += `<div class="section-title">Wicomico County Races</div>`;
+[D.cex, D.sa, D.clerk, D.row, D.sheriff, D.orphans].forEach(r => { html += raceCard(r); });
+
+// If no district param, show all council + BOE
+if (!dist) {
+  html += `<div class="section-title">County Council (All Districts)</div>`;
+  for (let i=1;i<=7;i++) html += raceCard({name:`County Council — District ${i}`, meta:`Wicomico County · District ${i} · 1 seat`, candidates:D.council[String(i)]||[]});
+  html += `<div class="section-title">Board of Education (All Districts)</div>`;
+  for (let i=1;i<=7;i++) html += raceCard({name:`Board of Education — District ${i}`, meta:`Wicomico County · District ${i} · Non-partisan · 1 seat`, candidates:D.boe[String(i)]||[]});
+}
+
+// If no leg param, show all legislative races
+if (!leg) {
+  html += `<div class="section-title">State Legislative Races (Districts 37 & 38)</div>`;
+  [D.senate37, D.senate38, D.del37A, D.del37B, D.del38A, D.del38B, D.del38C].forEach(r => { html += raceCard(r); });
+}
+
+document.getElementById('content').innerHTML = html;
+
+// Show filter bar once content is rendered
+document.getElementById('filter-bar').style.display = 'flex';
+
+// Apply party param if present
+const partyParam = p.get('party');
+if (partyParam === 'D' || partyParam === 'R') setFilter(partyParam);
+
+function setFilter(party) {
+  // Update button states
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.classList.remove('active','active-all','active-D','active-R');
+  });
+  const activeBtn = document.querySelector(`.filter-btn[onclick="setFilter('${party}')"]`);
+  if (activeBtn) {
+    activeBtn.classList.add('active', party === 'all' ? 'active-all' : 'active-' + party);
+  }
+
+  // Show/hide candidates
+  document.querySelectorAll('.candidate').forEach(el => {
+    if (party === 'all') {
+      el.classList.remove('hidden');
+      return;
+    }
+    // Always show Non-Partisan (Board of Ed)
+    const badge = el.querySelector('.badge');
+    if (!badge) return;
+    const isNP = badge.classList.contains('N');
+    const matchParty = badge.classList.contains(party);
+    el.classList.toggle('hidden', !isNP && !matchParty);
+  });
+
+  // Hide race cards where ALL candidates are hidden (except no-filed/uncontested)
+  document.querySelectorAll('.race-card').forEach(card => {
+    const cands = card.querySelectorAll('.candidate');
+    if (cands.length === 0) return;
+    const allHidden = [...cands].every(c => c.classList.contains('hidden'));
+    card.classList.toggle('hidden', allHidden);
+  });
+}
+</script>
+</body>
+</html>
